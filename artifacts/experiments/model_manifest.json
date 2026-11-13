@@ -1,0 +1,13 @@
+{
+    "project": "LogGuard",
+    "model_name": "honicky/pythia-14m-hdfs-logs",
+    "dataset_name": "honicky/hdfs-logs-encoded-blocks",
+    "framework": "PyTorch",
+    "device_used_for_experiment": "NVIDIA Tesla T4",
+    "max_sequence_length": 405,
+    "window_overlap": 1,
+    "scoring_method": "Mean token-level negative log-likelihood",
+    "threshold_selection": "Maximum validation F1",
+    "threshold_file": "threshold.json",
+    "test_metrics_file": "final_metrics.json"
+}

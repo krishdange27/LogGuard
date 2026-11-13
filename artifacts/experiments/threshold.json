@@ -1,0 +1,9 @@
+{
+    "model_name": "honicky/pythia-14m-hdfs-logs",
+    "max_length": 405,
+    "threshold": 0.5703533100632002,
+    "validation_roc_auc": 0.7963239063478258,
+    "validation_pr_auc": 0.38851580290924687,
+    "validation_f1": 0.5081761006285235,
+    "threshold_selection": "maximum_validation_f1"
+}
