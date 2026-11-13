@@ -34,3 +34,14 @@ stages:
       - evaluation
     metrics:
       - reports/metrics.json
+  track:
+    cmd: python -m scripts.log_experiment
+    deps:
+      - scripts/log_experiment.py
+      - reports/threshold.json
+      - reports/metrics.json
+      - reports/calibration_metrics.json
+      - artifacts/experiments/model_manifest.json
+    params:
+      - model_name
+    always_changed: true

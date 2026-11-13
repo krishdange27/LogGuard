@@ -79,3 +79,29 @@ stages:
       hash: md5
       md5: c527a7cbc46542865893827ad3cf8b74
       size: 467
+  track:
+    cmd: python -m scripts.log_experiment
+    deps:
+    - path: artifacts/experiments/model_manifest.json
+      hash: md5
+      md5: 8cc39f2d2cf70e2d2bc4c430ba356754
+      size: 478
+    - path: reports/calibration_metrics.json
+      hash: md5
+      md5: f576c2d3f5face9c006d01cfb0bc8037
+      size: 135
+    - path: reports/metrics.json
+      hash: md5
+      md5: c527a7cbc46542865893827ad3cf8b74
+      size: 467
+    - path: reports/threshold.json
+      hash: md5
+      md5: 670a33600d74b384e355f95510b77273
+      size: 307
+    - path: scripts/log_experiment.py
+      hash: md5
+      md5: 9a158238cb4a396da3891b5bbfaafb0a
+      size: 2382
+    params:
+      params.yaml:
+        model_name: honicky/pythia-14m-hdfs-logs
