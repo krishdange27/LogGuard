@@ -1,0 +1,29 @@
+
+# Deep Learning and Hugging Face
+transformers
+huggingface_hub
+safetensors
+accelerate
+
+# Data Processing
+numpy
+pandas
+scikit-learn
+tqdm
+
+# Backend API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# Frontend
+
+# MLOps
+
+# Monitoring
+prometheus-client
+
+# Utilities
+python-dotenv
+PyYAML

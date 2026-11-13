@@ -7,7 +7,15 @@ from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.schemas import PredictionRequest, PredictionResponse
-from src.metrics import ACTIVE_REQUESTS, PREDICTIONS, REQUEST_LATENCY, REQUESTS
+from src.metrics import (
+    ACTIVE_REQUESTS,
+    PREDICTIONS,
+    PREDICTION_ERRORS,
+    REQUEST_LATENCY,
+    REQUESTS,
+    SESSIONS_PROCESSED,
+    TOKENS_PROCESSED,
+)
 from src.preprocessor import HDFSPreprocessor
 from src.scorer import HDFSAnomalyScorer
 
@@ -18,17 +26,24 @@ preprocessor = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global scorer, preprocessor
-    model_name = os.getenv("LOGGUARD_MODEL", "honicky/pythia-14m-hdfs-logs")
+
+    model_name = os.getenv(
+        "LOGGUARD_MODEL",
+        "honicky/pythia-14m-hdfs-logs",
+    )
     threshold_path = os.getenv(
         "LOGGUARD_THRESHOLD",
         "artifacts/experiments/threshold.json",
     )
+
     scorer = HDFSAnomalyScorer(
         model_name=model_name,
         threshold_path=threshold_path,
     )
     preprocessor = HDFSPreprocessor(model_name=model_name)
+
     yield
+
     scorer = None
     preprocessor = None
 
@@ -48,13 +63,16 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "healthy" if scorer is not None else "starting"}
+    return {
+        "status": "healthy" if scorer is not None else "starting"
+    }
 
 
 @app.get("/model-info")
 def model_info():
     if scorer is None:
         raise HTTPException(status_code=503, detail="Model is not loaded.")
+
     return {
         "model": scorer.model_name,
         "threshold": scorer.threshold,
@@ -71,18 +89,46 @@ def predict(request: PredictionRequest):
 
     started = time.perf_counter()
     ACTIVE_REQUESTS.inc()
+
     try:
         token_ids = preprocessor.encode(request.event_sequence)
         result = scorer.predict(token_ids)
-        PREDICTIONS.labels(prediction=result["prediction"]).inc()
-        REQUESTS.labels(endpoint="/predict", status="success").inc()
+
+        PREDICTIONS.labels(
+            prediction=result["prediction"]
+        ).inc()
+
+        SESSIONS_PROCESSED.inc()
+        TOKENS_PROCESSED.inc(len(token_ids))
+
+        REQUESTS.labels(
+            endpoint="/predict",
+            status="success",
+        ).inc()
+
         return result
+
     except ValueError as error:
-        REQUESTS.labels(endpoint="/predict", status="client_error").inc()
+        PREDICTION_ERRORS.labels(error_type="validation").inc()
+        REQUESTS.labels(
+            endpoint="/predict",
+            status="client_error",
+        ).inc()
+
         raise HTTPException(status_code=400, detail=str(error))
+
     except Exception:
-        REQUESTS.labels(endpoint="/predict", status="error").inc()
-        raise HTTPException(status_code=500, detail="Prediction failed.")
+        PREDICTION_ERRORS.labels(error_type="internal").inc()
+        REQUESTS.labels(
+            endpoint="/predict",
+            status="error",
+        ).inc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed.",
+        )
+
     finally:
         REQUEST_LATENCY.observe(time.perf_counter() - started)
         ACTIVE_REQUESTS.dec()

@@ -1,0 +1,92 @@
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: logguard-backend
+    ports:
+      - "8000:8000"
+    environment:
+      LOGGUARD_MODEL: honicky/pythia-14m-hdfs-logs
+      LOGGUARD_THRESHOLD: artifacts/experiments/threshold.json
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - /home/krish27/.cache/huggingface:/root/.cache/huggingface:ro
+    restart: unless-stopped
+    networks:
+      - logguard-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: logguard-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      LOGGUARD_API_URL: http://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - logguard-network
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: logguard-mlflow
+    working_dir: /home/krish27/projects/logguard
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - sqlite:///mlflow.db
+      - --default-artifact-root
+      - file:///home/krish27/projects/logguard/mlruns
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./:/home/krish27/projects/logguard
+    restart: unless-stopped
+    networks:
+      - logguard-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: logguard-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+    networks:
+      - logguard-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: logguard-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - logguard-network
+
+networks:
+  logguard-network:
+    external: true
+    name: logguard-network
+
+volumes:
+  prometheus_data:
+    name: logguard_prometheus_data
+  grafana_data:
+    name: logguard_grafana_data

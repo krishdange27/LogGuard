@@ -13,3 +13,19 @@ mlflow.db
 mlflow.db-shm
 mlflow.db-wal
 mlruns/
+# Local backups
+backups/
+
+# Python and test caches
+.coverage
+htmlcov/
+
+# Local databases and tracking
+*.db
+*.db-shm
+*.db-wal
+mlruns/
+
+# Temporary files
+*.tmp
+*.bak

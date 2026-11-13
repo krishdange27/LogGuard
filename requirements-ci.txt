@@ -1,0 +1,12 @@
+transformers
+huggingface_hub
+safetensors
+numpy
+pandas
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+prometheus-client
+pytest
+httpx
