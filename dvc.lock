@@ -1,0 +1,81 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m scripts.prepare_data
+    deps:
+    - path: artifacts/experiments/test_scores.csv
+      hash: md5
+      md5: 597d8f06f9753e3a64a5218265695d7c
+      size: 4005346
+    - path: artifacts/experiments/validation_scores.csv
+      hash: md5
+      md5: 0b12df16e21c1280db4b1a6fbaab6a51
+      size: 4005229
+    - path: scripts/prepare_data.py
+      hash: md5
+      md5: 856f829bb6f8a28c07ff5e3382d9968f
+      size: 1346
+    outs:
+    - path: reports/data_validation.json
+      hash: md5
+      md5: 6230b42ffcb8926bd4a1efe1ec9bb9c5
+      size: 200
+  calibrate:
+    cmd: python -m scripts.calibrate_from_scores
+    deps:
+    - path: artifacts/experiments/validation_scores.csv
+      hash: md5
+      md5: 0b12df16e21c1280db4b1a6fbaab6a51
+      size: 4005229
+    - path: scripts/calibrate_from_scores.py
+      hash: md5
+      md5: 6442255bfec63827c13aefce542152d9
+      size: 1687
+    - path: src/experiment_config.py
+      hash: md5
+      md5: 4b0de6acf0184b9f7981001dc0de3986
+      size: 126
+    params:
+      params.yaml:
+        calibration:
+          positive_label: Anomaly
+          method: maximum_validation_f1
+        model_name: honicky/pythia-14m-hdfs-logs
+    outs:
+    - path: reports/calibration_metrics.json
+      hash: md5
+      md5: f576c2d3f5face9c006d01cfb0bc8037
+      size: 135
+    - path: reports/threshold.json
+      hash: md5
+      md5: 670a33600d74b384e355f95510b77273
+      size: 307
+  evaluate:
+    cmd: python -m scripts.evaluate_from_scores
+    deps:
+    - path: artifacts/experiments/test_scores.csv
+      hash: md5
+      md5: 597d8f06f9753e3a64a5218265695d7c
+      size: 4005346
+    - path: reports/threshold.json
+      hash: md5
+      md5: 670a33600d74b384e355f95510b77273
+      size: 307
+    - path: scripts/evaluate_from_scores.py
+      hash: md5
+      md5: 93cab7766302d3177881f315ca0fbfc5
+      size: 1650
+    - path: src/experiment_config.py
+      hash: md5
+      md5: 4b0de6acf0184b9f7981001dc0de3986
+      size: 126
+    params:
+      params.yaml:
+        evaluation:
+          positive_label: Anomaly
+        model_name: honicky/pythia-14m-hdfs-logs
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: c527a7cbc46542865893827ad3cf8b74
+      size: 467

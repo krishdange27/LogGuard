@@ -1,0 +1,36 @@
+stages:
+  prepare:
+    cmd: python -m scripts.prepare_data
+    deps:
+      - scripts/prepare_data.py
+      - artifacts/experiments/validation_scores.csv
+      - artifacts/experiments/test_scores.csv
+    outs:
+      - reports/data_validation.json
+
+  calibrate:
+    cmd: python -m scripts.calibrate_from_scores
+    deps:
+      - scripts/calibrate_from_scores.py
+      - src/experiment_config.py
+      - artifacts/experiments/validation_scores.csv
+    params:
+      - model_name
+      - calibration
+    outs:
+      - reports/threshold.json
+    metrics:
+      - reports/calibration_metrics.json
+
+  evaluate:
+    cmd: python -m scripts.evaluate_from_scores
+    deps:
+      - scripts/evaluate_from_scores.py
+      - src/experiment_config.py
+      - artifacts/experiments/test_scores.csv
+      - reports/threshold.json
+    params:
+      - model_name
+      - evaluation
+    metrics:
+      - reports/metrics.json

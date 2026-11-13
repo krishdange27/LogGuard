@@ -1,0 +1,11 @@
+model_name: honicky/pythia-14m-hdfs-logs
+dataset_name: honicky/hdfs-logs-encoded-blocks
+max_sequence_length: 405
+window_overlap: 1
+
+calibration:
+  positive_label: Anomaly
+  method: maximum_validation_f1
+
+evaluation:
+  positive_label: Anomaly
