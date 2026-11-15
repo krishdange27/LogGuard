@@ -1,4 +1,3 @@
-
 services:
   backend:
     build:
@@ -12,7 +11,7 @@ services:
       LOGGUARD_THRESHOLD: artifacts/experiments/threshold.json
       HF_HOME: /root/.cache/huggingface
     volumes:
-      - /home/krish27/.cache/huggingface:/root/.cache/huggingface:ro
+      - hf_cache:/root/.cache/huggingface
     restart: unless-stopped
     networks:
       - logguard-network
@@ -82,11 +81,13 @@ services:
 
 networks:
   logguard-network:
-    external: true
     name: logguard-network
 
 volumes:
+  hf_cache:
+    name: logguard_hf_cache
   prometheus_data:
     name: logguard_prometheus_data
   grafana_data:
     name: logguard_grafana_data
+
